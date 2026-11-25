@@ -1,0 +1,20 @@
+# Fill the relevant paths. Class folders are ordered as real, then fake.
+train:
+  path: "<TRAIN_PATH>"
+  folder_names: [0_real, 1_fake]
+  # Empty: recursively pool all labeled images under path for training.
+  # To train on selected subsets only, list their relative paths.
+  subsets: []
+
+# Uncomment this block and set the path to validate after each epoch.
+# val:
+#   path: "<VAL_PATH>"
+#   folder_names: [0_real, 1_fake]
+#   subsets: []
+
+eval:
+  path: "<EVAL_PATH>"
+  folder_names: [0_real, 1_fake]
+  # Empty: evaluate direct class folders together, otherwise report each top-level subset.
+  # List relative paths to evaluate only selected subsets.
+  subsets: []

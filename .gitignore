@@ -1,0 +1,15 @@
+pycache/
+*.pth
+*.ckpt
+.DS_Store
+.env
+venv/
+output/
+.vscode/
+.claude/
+__pycache__/
+*.log
+*.safetensors
+datasets/
+checkpoints/
+cache/

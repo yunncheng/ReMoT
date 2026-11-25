@@ -1,0 +1,36 @@
+run:
+  device: cuda
+  num_workers: 8
+  eval: false
+  resume: null
+  output_dir: null  # Defaults to output/remot for training and output/eval for evaluation.
+
+model:
+  dinov3_path: "<DINOV3_PATH>"
+  img_size: 336
+  share_frozen_backbone: true
+  collapse_symmetric_queries: true
+  # List the input views to use: rgb, dwt, fft, ycbcr_q, bayar.
+  modalities:
+    rgb:
+      backbone: frozen  # Set to lora to train adapters for this view.
+      # Optional overrides when backbone is lora (defaults shown):
+      # lora: {rank: 8, alpha: 16, dropout: 0.0, target_layers: [qkv_proj, out_proj]}
+      auxiliary_head: false
+    dwt:
+      backbone: frozen
+      auxiliary_head: false
+
+training:
+  save_ckpt: true
+  batch_size: 96
+  epochs: 10
+  warmup_epochs: 1
+  lr: 0.000075
+  weight_decay: 0.05
+  cls_weight_fake: 1.5
+  seed: 8
+  update_freq: 1
+
+evaluation:
+  batch_size: 100
