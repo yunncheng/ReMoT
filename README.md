@@ -3,8 +3,8 @@
 <p align="center"><strong>Reading, Not Adapting: Unlocking Frozen Visual Knowledge for AI-Generated Image Detection</strong></p>
 
 <p align="center">
-  <a href="#citation"><img src="https://img.shields.io/badge/Paper-arXiv%20pending-lightgrey" alt="Paper citation"></a>
-  <a href="https://huggingface.co/Yunncheng/ReMoT"><img src="https://img.shields.io/badge/Weights-Hugging%20Face-FFD21E" alt="Weights on Hugging Face"></a>
+  <a href="https://arxiv.org/abs/2611.34719"><img src="https://img.shields.io/badge/arXiv-2611.34719-B31B1B.svg?logo=arxiv" alt="Paper on arXiv"></a>
+  <a href="https://huggingface.co/Yunncheng/ReMoT"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Weights-Hugging%20Face-FFD21E" alt="Weights on Hugging Face"></a>
 </p>
 
 ReMoT detects AI-generated images using aligned RGB and wavelet views and a frozen DINOv3 ViT-L/16. Staged attention lets the views exchange evidence, while fusion queries read both streams across layers. The released model uses **3,074 trainable parameters**.
@@ -13,7 +13,11 @@ ReMoT detects AI-generated images using aligned RGB and wavelet views and a froz
   <img src="assets/framework.png" alt="ReMoT framework showing aligned RGB and DWT views, staged joint attention, and progressive fusion-query readout">
 </p>
 
-## Model weights
+## 📢 News
+
+- **2026-11-25** · The paper, source code, and model weights are available.
+
+## 📦 Model weights
 
 | Checkpoint | Backbone | Training data | Filename | Download |
 | --- | --- | --- | --- | --- |
@@ -21,7 +25,7 @@ ReMoT detects AI-generated images using aligned RGB and wavelet views and a froz
 
 The checkpoint includes the DINOv3 weights needed for evaluation. [DINOv3 License](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md)
 
-## Installation
+## 🛠️ Installation
 
 Run the commands from the directory containing this README.
 
@@ -30,7 +34,7 @@ conda env create -f environment.yml
 conda activate remot
 ```
 
-## Quick start
+## ⚡ Quick start
 
 ### Evaluate
 
@@ -53,20 +57,24 @@ bash scripts/train.sh
 
 To enable validation, uncomment `val` and set its path in the data config. Both launchers default to one GPU. For two-GPU training with the paper's effective batch size, use `GPU_NUM=2 bash scripts/train.sh --batch_size 48`.
 
-## Configuration
+## ⚙️ Configuration
 
 Use `--set section.field=value` to override YAML fields from the command line. Use the `data.` prefix for dataset settings. [ReMoT config](configs/remot.yaml) · [Data config](configs/data.yaml)
 
-## License
+## 📜 License
 
 The ReMoT source code is licensed under Apache 2.0. [License text](LICENSE)
 
-## Citation
+## 📄 Citation
 
 ```bibtex
-@unpublished{guoRemot,
-  title  = {Reading, Not Adapting: Unlocking Frozen Visual Knowledge for {AI}-Generated Image Detection},
-  author = {Guo, Yuncheng and Dong, Ying and Gu, Xiaodong},
-  note   = {Preprint}
+@misc{guo2026remot,
+  title         = {Reading, Not Adapting: Unlocking Frozen Visual Knowledge for {AI}-Generated Image Detection},
+  author        = {Guo, Yuncheng and Dong, Ying and Gu, Xiaodong},
+  year          = {2026},
+  eprint        = {2611.34719},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2611.34719}
 }
 ```
