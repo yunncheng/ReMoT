@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ReMoT reads aligned RGB and wavelet evidence from a frozen DINOv3 backbone to detect AI-generated images with 3,074 trainable parameters.">
+  <meta name="theme-color" content="#f8faf6">
+  <title>ReMoT | Reading, Not Adapting</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="#top"><span class="wordmark-icon" aria-hidden="true"></span>ReMoT</a>
+      <nav aria-label="On this page">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#citation">Citation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container" aria-labelledby="paper-title">
+      <div class="hero-copy">
+        <p class="paper-id"><a href="https://arxiv.org/abs/2611.34719">arXiv:2611.34719</a><span aria-hidden="true"></span><time datetime="2026-11-25">November 2026</time></p>
+        <h1 id="paper-title">
+          <span class="display-title">Reading,<br><em>Not Adapting</em><span class="title-colon">:</span></span>
+          <span class="paper-subtitle">Unlocking Frozen Visual Knowledge for AI-Generated Image Detection</span>
+        </h1>
+        <p class="authors">Yuncheng Guo, Ying Dong, Xiaodong Gu</p>
+        <p class="affiliation">Department of Electronic Engineering, Fudan University</p>
+        <div class="actions" aria-label="Project resources">
+          <a class="button button-primary" href="https://arxiv.org/pdf/2611.34719">Read the paper</a>
+          <a class="button" href="https://github.com/yunncheng/ReMoT">GitHub</a>
+          <a class="button" href="https://huggingface.co/Yunncheng/ReMoT">Model weights</a>
+        </div>
+      </div>
+
+      <figure class="hero-figure">
+        <div class="radar-frame">
+          <div class="figure-heading">
+            <span>Cross-benchmark generalization</span>
+            <span class="figure-unit">Balanced accuracy (%)</span>
+          </div>
+          <a class="figure-link" href="./assets/benchmark-radar.webp" aria-label="Open the full-size benchmark radar chart">
+            <img src="./assets/benchmark-radar.webp" width="1900" height="1827" alt="Radar chart of balanced accuracy across eight benchmark groups. Mean scores are 91.2% for ReMoT, 85.8% for DDA, 74.7% for OmniAID, and 65.2% for Effort." fetchpriority="high">
+          </a>
+        </div>
+      </figure>
+    </section>
+
+    <div class="container">
+      <dl class="metrics">
+        <div><dt>Mean balanced accuracy</dt><dd>91.2<span>%</span></dd></div>
+        <div><dt>Trainable parameters</dt><dd>3,074</dd></div>
+        <div><dt>Benchmark groups</dt><dd>8</dd></div>
+      </dl>
+    </div>
+
+    <section id="abstract" class="container section abstract" aria-labelledby="abstract-title">
+      <p class="research-question">Do we really need to adapt the backbone?</p>
+      <div class="abstract-body">
+        <h2 id="abstract-title">Abstract</h2>
+        <div class="abstract-copy">
+          <p>Adapting a pretrained vision backbone means changing how it transforms visual features for detection. This can involve fine-tuning its weights or adding trainable low-rank updates (LoRA) to its attention layers. Frozen vision models already encode transferable detection cues. A standard linear probe reads only the final-layer RGB features.</p>
+          <p>Multi-cue detectors draw on a wider range of evidence. Their designs can introduce three trade-offs. Task-specific backbone adaptation can make pretrained features less transferable to unseen generators. Heterogeneous encoders can make features harder to combine, and late fusion prevents the views from exchanging evidence during feature extraction.</p>
+          <p><strong>ReMoT</strong> uses the same frozen DINOv3 ViT-L/16 Transformer weights for spatially aligned RGB and wavelet views. The two streams exchange evidence through staged attention, while learnable fusion queries read from both across Transformer layers. Training updates only the query embeddings and the classifier. ReMoT achieved the highest mean balanced accuracy among the detectors compared in the paper.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="method section" aria-labelledby="method-title">
+      <div class="container">
+        <p class="section-label">Method</p>
+        <h2 id="method-title">Reading from a frozen backbone</h2>
+        <figure class="framework">
+          <img src="./assets/framework.webp" width="2560" height="1116" alt="ReMoT architecture with two frozen DINOv3 streams, staged attention between RGB and wavelet tokens, and trainable fusion queries that feed a classifier." loading="lazy" decoding="async">
+          <figcaption>
+            <span>ReMoT architecture from the paper.</span>
+            <a href="./assets/framework.webp">Open full-size figure</a>
+          </figcaption>
+        </figure>
+        <div class="method-details">
+          <div>
+            <h3>Aligned RGB and wavelet views</h3>
+            <p>RGB captures appearance, while a discrete wavelet transform exposes spatial-frequency details. Aligned patch grids let the model match corresponding regions across the two views.</p>
+          </div>
+          <div>
+            <h3>Staged joint attention</h3>
+            <p>Early blocks process each view independently. Later blocks exchange evidence through local patch attention and global register attention.</p>
+          </div>
+          <div>
+            <h3>Progressive query readout</h3>
+            <p>Fusion queries read from both streams throughout the Transformer without writing back into either view. The final query states feed a shared linear classifier.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="container section" aria-labelledby="results-title">
+      <p class="section-label">Results</p>
+      <h2 id="results-title">Transfer across eight benchmarks</h2>
+      <p class="section-intro">ReMoT was trained only on the Stable Diffusion v1.4 training split of GenImage. The same ReMoT checkpoint was evaluated across all eight benchmark groups, ranking first on five and second on three.</p>
+      <div class="table-panel">
+        <div class="table-label">
+          <span id="benchmark-label">Balanced accuracy (%)</span>
+          <span class="table-scroll-hint">Scroll for more benchmarks</span>
+        </div>
+        <div class="table-scroll" role="region" aria-label="Benchmark comparison" tabindex="0">
+          <table aria-labelledby="benchmark-label" aria-describedby="benchmark-note">
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col">Mean</th>
+                <th scope="col">GI-QF96</th>
+                <th scope="col">AIGCB-QF96</th>
+                <th scope="col">EvalGEN</th>
+                <th scope="col">Synthbuster</th>
+                <th scope="col">Mirage-Test</th>
+                <th scope="col">Chameleon</th>
+                <th scope="col">SynthWildX</th>
+                <th scope="col">WildRF</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="remot-row">
+                <th scope="row">ReMoT</th>
+                <td><strong>91.2</strong></td><td>92.3</td><td><strong>89.1</strong></td><td>96.3</td><td><strong>93.5</strong></td>
+                <td><strong>84.1</strong></td><td><strong>90.2</strong></td><td>90.0</td><td><strong>94.2</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">DDA</th>
+                <td>85.8</td><td>91.7</td><td>87.8</td><td><strong>97.2</strong></td><td>90.1</td>
+                <td>55.7</td><td>82.4</td><td><strong>90.9</strong></td><td>90.3</td>
+              </tr>
+              <tr>
+                <th scope="row">OmniAID</th>
+                <td>74.7</td><td><strong>93.4</strong></td><td>85.6</td><td>87.7</td><td>81.9</td>
+                <td>51.1</td><td>77.1</td><td>63.2</td><td>57.9</td>
+              </tr>
+              <tr>
+                <th scope="row">AlignedForensics</th>
+                <td>70.1</td><td>79.0</td><td>66.6</td><td>68.0</td><td>77.4</td>
+                <td>39.7</td><td>71.0</td><td>78.8</td><td>80.1</td>
+              </tr>
+              <tr>
+                <th scope="row">DRCT</th>
+                <td>66.4</td><td>85.3</td><td>81.4</td><td>77.8</td><td>81.3</td>
+                <td>42.0</td><td>56.6</td><td>55.1</td><td>51.6</td>
+              </tr>
+              <tr>
+                <th scope="row">Effort</th>
+                <td>65.2</td><td>72.7</td><td>71.9</td><td>85.8</td><td>60.5</td>
+                <td>43.0</td><td>58.6</td><td>56.8</td><td>72.2</td>
+              </tr>
+              <tr>
+                <th scope="row">C2P-CLIP</th>
+                <td>60.7</td><td>74.4</td><td>81.4</td><td>38.9</td><td>68.5</td>
+                <td>54.7</td><td>51.1</td><td>57.1</td><td>59.6</td>
+              </tr>
+              <tr>
+                <th scope="row">FatFormer</th>
+                <td>56.0</td><td>62.8</td><td>85.0</td><td>45.6</td><td>56.1</td>
+                <td>36.4</td><td>51.2</td><td>52.1</td><td>58.9</td>
+              </tr>
+              <tr>
+                <th scope="row">AIDE</th>
+                <td>50.7</td><td>61.2</td><td>63.6</td><td>19.1</td><td>53.9</td>
+                <td>31.3</td><td>63.1</td><td>54.7</td><td>58.4</td>
+              </tr>
+              <tr>
+                <th scope="row">UnivFD</th>
+                <td>50.4</td><td>64.1</td><td>72.5</td><td>15.4</td><td>67.8</td>
+                <td>25.1</td><td>50.7</td><td>52.3</td><td>55.3</td>
+              </tr>
+              <tr>
+                <th scope="row">NPR</th>
+                <td>46.1</td><td>51.5</td><td>53.1</td><td>2.9</td><td>50.0</td>
+                <td>38.5</td><td>59.9</td><td>49.8</td><td>63.5</td>
+              </tr>
+              <tr>
+                <th scope="row">SAFE</th>
+                <td>43.8</td><td>50.3</td><td>50.3</td><td>1.1</td><td>46.5</td>
+                <td>39.8</td><td>59.2</td><td>49.1</td><td>54.2</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="table-note" id="benchmark-note">Bold marks the highest score in each column. The mean weights all eight groups equally. GI is GenImage, AIGCB is AIGCDetectBench, and QF96 indicates JPEG quality 96 for synthetic images.</p>
+
+      <aside class="result-note" aria-labelledby="ablation-title">
+        <div>
+          <h3 id="ablation-title">What contributes to the gain?</h3>
+          <p>In the paper’s ablations, progressive query readout with cross-view attention achieved the highest eight-group mean.</p>
+          <a href="https://arxiv.org/html/2611.34719v1#S4">Read the full evaluation</a>
+        </div>
+        <dl class="ablation">
+          <div><dt>Final-layer RGB linear probe</dt><dd>84.2%</dd></div>
+          <div><dt>Query readout without cross-view attention</dt><dd>87.0%</dd></div>
+          <div><dt>Full ReMoT</dt><dd>91.2%</dd></div>
+        </dl>
+      </aside>
+    </section>
+
+    <section id="citation" class="citation section" aria-labelledby="citation-title">
+      <div class="container citation-grid">
+        <div>
+          <h2 id="citation-title">Citation</h2>
+          <p>Use this BibTeX entry to cite ReMoT.</p>
+        </div>
+        <div class="citation-panel">
+          <div class="citation-toolbar">
+            <span>BibTeX</span>
+            <button class="button button-copy" type="button" hidden>Copy BibTeX</button>
+          </div>
+          <pre tabindex="0"><code id="bibtex">@misc{guo2026remot,
+  title         = {Reading, Not Adapting: Unlocking Frozen Visual Knowledge for {AI}-Generated Image Detection},
+  author        = {Guo, Yuncheng and Dong, Ying and Gu, Xiaodong},
+  year          = {2026},
+  eprint        = {2611.34719},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2611.34719}
+}</code></pre>
+          <p class="copy-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="wordmark" href="#top"><span class="wordmark-icon" aria-hidden="true"></span>ReMoT</a>
+      <p>Department of Electronic Engineering, Fudan University</p>
+      <a href="https://github.com/yunncheng/ReMoT/blob/main/LICENSE">Code license</a>
+    </div>
+  </footer>
+</body>
+</html>
