@@ -3,6 +3,7 @@
 <p align="center"><strong>Reading, Not Adapting: Unlocking Frozen Visual Knowledge for AI-Generated Image Detection</strong></p>
 
 <p align="center">
+  <a href="https://yunncheng.github.io/ReMoT/"><img src="assets/project-page.svg" alt="ReMoT project page"></a>
   <a href="https://arxiv.org/abs/2611.34719"><img src="https://img.shields.io/badge/arXiv-2611.34719-B31B1B.svg?logo=arxiv" alt="Paper on arXiv"></a>
   <a href="https://huggingface.co/Yunncheng/ReMoT"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Weights-Hugging%20Face-FFD21E" alt="Weights on Hugging Face"></a>
 </p>
